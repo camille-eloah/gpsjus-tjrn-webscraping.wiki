@@ -1,4 +1,4 @@
-# Documentação do Proejto: Projeto AdvogAPI
+# Documentação do Projeto: Projeto AdvogAPI
 
 ## 1. Visão geral
 
