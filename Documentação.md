@@ -172,7 +172,8 @@ gpsjus-tjrn-webscraping/
 ├──  wait-for-it.sh
 ```
 
-### 3. Etapas de Entrega (Cronograma Detalhado)
+## 3. Cronograma
+### FASE 01 - Entrega da parte inicial da API 
 
 #### Etapa 1: 11 de mai. de 2025 ✅
 Nesta data foi produzido o **Documento de Requisitos** da aplicação *AdvogAPI*, contendo os requisitos funcionais e não funcionais, casos de uso, definições técnicas e metas do projeto. [Saiba mais](https://github.com/nathalylopess/AdvogAPI/wiki/Documento-de-Requisitos).
@@ -189,39 +190,51 @@ Escrita e organização do arquivo de documentação. Nele, foram detalhados os 
 
 Em relação ao código, foram consertados alguns bugs e foi implementada a conteinerização através do Docker.
  
-#### Etapa 4: 6 de jul. de 2025
+#### Etapa 4: 6 de jul. de 2025 ✅
 Entrega prevista com foco em:
 * Testes e depuração de erros, bugs e comportamentos indesejados;
-* Avaliação de qualidade de código com SonarQube e Qodana;
+* Avaliação de qualidade de código com SonarQube; 
 * Garantia de legibilidade, com comentários claros, organização dos blocos de código e nomenclaturas padronizadas, facilitando futuras manutenções;
-* Modularização os seguintes arquivos:
-  * `app/api/endpoints.py`
-  * `app/models/schemas.py`
-  * `app/services/scraper.py`
-* Atualização no `scraper` para salvar a data e a hora que os dados foram coletados no `dados_tjrn.json`. Isso servirá para que o usuário possa acessar a situação daqueles dados em diferentes momentos;
-* Elaboração de um protótipo no Figma de páginas para o sistema, de maneira que permita uma interação de alto nível para o usuário e possa ser utilizado como referência para implementar o Frontend posteriormente;
-* Captura dos dados que serão fornecidos nos endpoints 04, 05, 06, 07, 08, 09, 10, 11 e 12;
+* Modularização do `scraper.py`. Após atualização, dividiu-se em quatro arquivos: driver_setup.py, `scraping_logic.py`, `tjrn_scraper.py` e `utils.py`.
+* Captura dos dados que serão fornecidos nos endpoints da categoria `unidade específica`;
 * Atualização nos schemas para refletir os novos dados;
-* Entrega dos endpoints 04, 05, 06, 07, 08, 09, 10, 11 e 12.
+* Entrega dos endpoints da categoria `unidade específica`.
 
-#### Etapa 5: 20 de jul. de 2025
-Entrega com foco na integração entre backend e frontend:
+#### Etapa 5: 20 de jul. de 2025 ✅
+Entrega prevista com foco em:
 * Testes e correções adicionais;
-* Implementação das páginas prototipadas no Figma, fornecendo um frontend com interface agradável e intuitiva;
-* Funcionalidade para o usuário solicitar dados das Unidades Judiciárias, com opções de filtro e formato de saída (`.csv`, `.xlsx`, etc);
-* Histórico para transitar entre diferentes datas de dados coletados, bem como exibição de quando foi a última consulta;
-* Botão para execução manual do `scraper`, assim como retorno visual para o usuário caso o `scraper` já esteja em execução;
 * Construção de um sistema de autenticação, para garantir que apenas aplicações/usuários permitidos possam consumir a API;
-* Implementação IA para análise de dados e geração de relatórios, comparando os dados atuais com registros anteriores para identificar variações ou tendências;
-* Garantia de legibilidade, com comentários claros, organização dos blocos de código e nomenclaturas padronizadas, facilitando futuras manutenções;
-* Captura dos dados que serão fornecidos nos endpoints 13, 14, 15, 16, 17, 18, 19, 20 e 21;
+* Captura dos dados que serão fornecidos nos endpoints da categoria unidades;
 * Atualização nos schemas para refletir os novos dados;
-* Entrega dos endpoints 13, 14, 15, 16, 17, 18, 19, 20 e 21.
+* Entrega dos endpoints  da categoria unidades.
 
-#### Etapa 6: 27 de jul. de 2025
-Nesta etapa, o foco será consolidar e preparar a versão final da aplicação, com as seguintes ações:
+#### Etapa 6: 27 de jul. de 2025 ✅
+Nesta etapa, o foco será consolidar e preparar a versão final da primeira fase da aplicação, com as seguintes ações:
 * Revisão completa do código, identificando e corrigindo possíveis falhas, inconsistências ou comportamentos indesejados;
 * Garantia de legibilidade, com comentários claros, organização dos blocos de código e nomenclaturas padronizadas, facilitando futuras manutenções;
 * Limpeza de código, removendo trechos obsoletos, redundantes ou não utilizados;
 * Verificação da estrutura de pastas, arquivos e dependências, para garantir um projeto coeso e otimizado;
-* Preparação para entrega final, refinamento e apresentação do sistema.
+* Atualizações no README.md;
+* Preparação para entrega final da primeira fase, refinamento e apresentação do sistema.
+
+### FASE 02 - Implementação da Interface
+#### Etapa 1: xx de xxx. de 2025
+* Elaboração de um protótipo no Figma de páginas para o sistema, de maneira que permita uma interação de alto nível para o usuário e possa ser utilizado como referência para implementar o Frontend posteriormente;
+* Modularização os seguintes arquivos:
+  * `app/api/endpoints.py`
+  * `app/models/schemas.py`
+* Atualização no `scraper` para salvar a data e a hora que os dados foram coletados no `dados_tjrn.json`. Isso servirá para que o usuário possa acessar a situação daqueles dados em diferentes momentos;
+
+#### Etapa 2: xx de xxx. de 2025
+Entrega com foco na integração entre backend e frontend:
+* Implementação das páginas prototipadas no Figma, fornecendo um frontend com interface agradável e intuitiva;
+* Funcionalidade para o usuário solicitar dados das Unidades Judiciárias, com opções de filtro e formato de saída (`.csv`, `.xlsx`, etc);
+* Histórico para transitar entre diferentes datas de dados coletados, bem como exibição de quando foi a última consulta;
+* Botão para execução manual do `scraper`, assim como retorno visual para o usuário caso o `scraper` já esteja em execução;
+* Avaliação de qualidade de código com Qodana;
+
+#### Etapa 3: xx de xxx. de 2025
+Entrega com foco em:
+* Implementação IA para análise de dados e geração de relatórios, comparando os dados atuais com registros anteriores para identificar variações ou tendências;
+
+#### [Em Escrita]
