@@ -7,10 +7,18 @@
 * Python
 * FastAPI
 * Uvicorn
+* SQLModel
+* Pydantic
+* Python-jose
+* Passlib[bcrypt]
 * Rich
 * Selenium
 * Google Chrome 137.0.7151.68 + [Chrome Driver](https://googlechromelabs.github.io/chrome-for-testing/#stable) 
 * Docker
+
+### Extras
+
+* SonarQube
 
 ### **Descrição** 
 
@@ -20,7 +28,7 @@ O projeto é estruturado modularmente, com separação clara entre camadas e res
 
 Os endpoints acessam os dados por meio da injeção de dependência do serviço `DataService` (em `app.services.data_service`), que gerencia a extração, armazenamento e atualização dos dados coletados via web scraping com Selenium (implementado em `app.services.scraper`). A aplicação transforma os dados brutos obtidos em estruturas tipadas, conforme os schemas definidos em `app.models.schemas`, garantindo a validação e a documentação automática pelo FastAPI.
 
-O sistema oferece funcionalidades para listar todas as unidades, consultar uma unidade específica e obter dados detalhados dos processos em tramitação, aplicando transformações que organizam as informações em formatos fáceis de consumir. Erros de processamento ou ausência de dados são tratados com exceções HTTP apropriadas, e o registro de logs é feito para facilitar a depuração.
+O sistema oferece funcionalidades para listar todas as unidades, consultar uma unidade específica, obter dados detalhados dos processos em tramitação e outros dados do [GPSJus](https://gpsjus.tjrn.jus.br/1grau_gerencial_publico.php), aplicando transformações que organizam as informações em formatos fáceis de consumir. Erros de processamento ou ausência de dados são tratados com exceções HTTP apropriadas, e o registro de logs é feito para facilitar a depuração.
 
 A aplicação é preparada para execução em ambiente Docker, visando facilitar a implantação.
 
@@ -32,80 +40,102 @@ O objetivo deste projeto é permitir que o usuário solicite dados gerais ou esp
 
 ### O que é o projeto?
 
-O projeto consiste em uma plataforma que permite aos usuários acessarem dados específicos das Unidades Judiciárias disponíveis no site [GPSJus - TJRN](https://gpsjus.tjrn.jus.br/1grau_gerencial_publico.php), de forma rápida, organizada e em diferentes formatos, como arquivos .csv. Por meio do sistema, é possível consultar informações detalhadas, como processos em tramitação há mais de 100 dias, controle de prisões e diligências (PJe), filtrando por grupo (como o COJUD) e por localidade (por exemplo, todas as unidades de Caicó).
+O projeto consiste em uma plataforma que permite aos usuários acessarem dados específicos das Unidades Judiciárias disponíveis no site [GPSJus - TJRN](https://gpsjus.tjrn.jus.br/1grau_gerencial_publico.php), de forma rápida, em formato JSON **(em breve, o usuário poderá organizar em diferentes formatos, como arquivos .csv)**. Por meio do sistema, é possível consultar informações detalhadas, como processos em tramitação há mais de 100 dias, controle de prisões e diligências (PJe), filtrando por grupo (como o COJUD) e por localidade (por exemplo, todas as unidades de Caicó).
 
-Além de facilitar o acesso a dados atualizados, o sistema informa ao usuário quando foi sua última consulta e se os dados estão atualizados ou em processo de atualização. O projeto também prevê a possibilidade de integrar inteligência artificial para apoiar o trabalho de advogados, com funcionalidades como análise de dados, interpretação de documentos digitais e geração automática de petições com base em comandos de texto. Outra funcionalidade planejada é a análise comparativa entre dados novos e dados anteriormente consultados.
+Além de facilitar o acesso aos dados, coletados por um scraper, o sistema **futuramente informará ao usuário quando foi sua última consulta e se os dados estão atualizados ou em processo de atualização**. O projeto também prevê a possibilidade de integrar inteligência artificial para apoiar o trabalho de advogados, com funcionalidades como análise de dados, interpretação de documentos digitais e geração automática de petições com base em comandos de texto. Outra funcionalidade planejada é a análise comparativa entre dados novos e dados anteriormente consultados.
 
-### 2.1 Funcionalidades Principais
+## 2.1 Funcionalidades Principais
+#### Autenticação
+Estas rotas são responsáveis pelo controle de acesso ao sistema:
+
+* **Funcionalidade A1:** POST(/api/v1/auth/token)  
+  Autentica um usuário com login e senha, retornando um token de acesso (JWT). Esse token deve ser incluído no cabeçalho das requisições às rotas protegidas (Authorization: Bearer <token>).
+
+* **Funcionalidade A2:** POST(/api/v1/auth/usuarios) 
+  Registra um novo usuário no sistema com as credenciais fornecidas. Essa rota cria uma nova entrada no banco de dados com os dados do usuário e senha criptografada.
+
+* **Funcionalidade A3:** GET(/api/v1/auth/usuarios/atual)
+  Retorna os dados do usuário atualmente autenticado, com base no token de acesso fornecido. Ideal para exibir dados de perfil ou verificar se a autenticação está funcionando corretamente.
+
+#### Unidades
+Estas rotas retornam dados coletados de todas as unidades:
+
 * **Funcionalidade 01:** GET('/api/v1/unidades')  
   Retorna a lista de todas as unidades judiciárias disponíveis no sistema.
 
-* **Funcionalidade 02:** GET('/api/v1/unidades/{unit_id}')  
-  Retorna informações detalhadas sobre uma unidade judiciária específica.
+* **Funcionalidade 02:** GET('/api/v1/unidades/processos')  
+  Retorna a lista de processos vinculados às unidades judiciárias.
 
-* **Funcionalidade 03:** GET('/api/v1/unidades/{unit_id}/processos')  
-  Retorna a lista de processos vinculados à unidade judiciária informada.
-
-* **Funcionalidade 04:** GET('/api/v1/unidades/{unit_id}/procedimentos_e_peticoes_em_tramitacao')  
-  Lista os procedimentos e petições que estão atualmente em tramitação na unidade especificada.
-
-* **Funcionalidade 05:** GET('/api/v1/unidades/{unit_id}/suspensos_arquivo_provisorio')  
-  Informa os processos suspensos e/ou arquivados provisoriamente na unidade.
-
-* **Funcionalidade 06:** GET('/api/v1/unidades/{unit_id}/processos_conclusos_por_tipo')  
-  Retorna a quantidade de processos conclusos, classificados por tipo, da unidade indicada.
-
-* **Funcionalidade 07:** GET('/api/v1/unidades/{unit_id}/controle_de_prisoes')  
-  Exibe o controle das prisões efetuadas e registradas pela unidade judiciária.
-
-* **Funcionalidade 08:** GET('/api/v1/unidades/{unit_id}/controle_de_diligencias_pje')  
-  Lista o controle de diligências no sistema PJe da unidade selecionada.
-
-* **Funcionalidade 09:** GET('/api/v1/unidades/{unit_id}/demonstrativo_de_distribuicoes')  
-  Fornece um demonstrativo com os dados de distribuição processual da unidade.
-
-* **Funcionalidade 10:** GET('/api/v1/unidades/{unit_id}/processos_baixados')  
-  Retorna a quantidade de processos baixados (finalizados) na unidade indicada.
-
-* **Funcionalidade 11:** GET('/api/v1/unidades/{unit_id}/atos_judiciais_proferidos')  
-  Lista os atos judiciais (decisões, despachos, sentenças) proferidos pela unidade.
-
-* **Funcionalidade 12:** GET('/api/v1/unidades/{unit_id}/acervo')  
-  Apresenta o acervo total de processos ativos na unidade judiciária.
-
-* **Funcionalidade 13:** GET('/api/v1/unidades/procedimentos_e_peticoes_em_tramitacao')  
+* **Funcionalidade 03:** GET('/api/v1/unidades/procedimentos_e_peticoes_em_tramitacao')  
   Retorna dados agregados sobre petições e procedimentos em tramitação em todas as unidades.
 
-* **Funcionalidade 14:** GET('/api/v1/unidades/suspensos_arquivo_provisorio')  
+* **Funcionalidade 04:** GET('/api/v1/unidades/suspensos_arquivo_provisorio')  
   Exibe o total de processos suspensos ou arquivados provisoriamente em todas as unidades.
 
-* **Funcionalidade 15:** GET('/api/v1/unidades/processos_conclusos_por_tipo')  
+* **Funcionalidade 05:** GET('/api/v1/unidades/processos_conclusos_por_tipo')  
   Informa o total de processos conclusos por tipo em todas as unidades judiciárias.
 
-* **Funcionalidade 16:** GET('/api/v1/unidades/controle_de_prisoes')  
+* **Funcionalidade 06:** GET('/api/v1/unidades/controle_de_prisoes')  
   Exibe o controle geral de prisões em todas as unidades do sistema.
 
-* **Funcionalidade 17:** GET('/api/v1/unidades/controle_de_diligencias_pje')  
+* **Funcionalidade 07:** GET('/api/v1/unidades/controle_de_diligencias_pje')  
   Fornece o controle consolidado das diligências do PJe em todas as unidades.
 
-* **Funcionalidade 18:** GET('/api/v1/unidades/demonstrativo_de_distribuicoes')  
+* **Funcionalidade 08:** GET('/api/v1/unidades/demonstrativo_de_distribuicoes')  
   Retorna um demonstrativo geral de distribuições de processos em todas as unidades.
 
-* **Funcionalidade 19:** GET('/api/v1/unidades/processos_baixados')  
+* **Funcionalidade 09:** GET('/api/v1/unidades/processos_baixados')  
   Lista o total de processos baixados por todas as unidades judiciárias.
 
-* **Funcionalidade 20:** GET('/api/v1/unidades/atos_judiciais_proferidos')  
+* **Funcionalidade 10:** GET('/api/v1/unidades/atos_judiciais_proferidos')  
   Mostra a quantidade de atos judiciais proferidos por todas as unidades.
 
-* **Funcionalidade 21:** GET('/api/v1/unidades/acervo')  
+* **Funcionalidade 11:** GET('/api/v1/unidades/acervo')  
   Exibe o acervo total de processos ativos em todas as unidades.
+
+#### Unidade específica
+Estas rotas retornam dados de uma unidade judiciária específica, utilizando `{unit_id}` como parâmetro:
+
+* **Funcionalidade 01:** GET('/api/v1/unidades/{unit_id}')  
+  Retorna informações detalhadas sobre uma unidade judiciária específica.
+
+* **Funcionalidade 02:** GET('/api/v1/unidades/{unit_id}/processos')  
+  Retorna a lista de processos vinculados à unidade judiciária informada.
+
+* **Funcionalidade 03:** GET('/api/v1/unidades/{unit_id}/procedimentos_e_peticoes_em_tramitacao')  
+  Lista os procedimentos e petições que estão atualmente em tramitação na unidade especificada.
+
+* **Funcionalidade 04:** GET('/api/v1/unidades/{unit_id}/suspensos_arquivo_provisorio')  
+  Informa os processos suspensos e/ou arquivados provisoriamente na unidade.
+
+* **Funcionalidade 05:** GET('/api/v1/unidades/{unit_id}/processos_conclusos_por_tipo')  
+  Retorna a quantidade de processos conclusos, classificados por tipo, da unidade indicada.
+
+* **Funcionalidade 06:** GET('/api/v1/unidades/{unit_id}/controle_de_prisoes')  
+  Exibe o controle das prisões efetuadas e registradas pela unidade judiciária.
+
+* **Funcionalidade 07:** GET('/api/v1/unidades/{unit_id}/controle_de_diligencias_pje')  
+  Lista o controle de diligências no sistema PJe da unidade selecionada.
+
+* **Funcionalidade 08:** GET('/api/v1/unidades/{unit_id}/demonstrativo_de_distribuicoes')  
+  Fornece um demonstrativo com os dados de distribuição processual da unidade.
+
+* **Funcionalidade 09:** GET('/api/v1/unidades/{unit_id}/processos_baixados')  
+  Retorna a quantidade de processos baixados (finalizados) na unidade indicada.
+
+* **Funcionalidade 10:** GET('/api/v1/unidades/{unit_id}/atos_judiciais_proferidos')  
+  Lista os atos judiciais (decisões, despachos, sentenças) proferidos pela unidade.
+
+* **Funcionalidade 11:** GET('/api/v1/unidades/{unit_id}/acervo')  
+  Apresenta o acervo total de processos ativos na unidade judiciária.
 
 ### 2.2 Arquitetura do Código
 ```
-AdvogAPI/
+gpsjus-tjrn-webscraping/
 ├── app/
 │   ├── api/
 │   │   ├── __init__.py
+│   │   ├── authentication.py
 │   │   ├── endpoints.py
 │   ├── core/
 │   │   ├── __init__.py
@@ -119,7 +149,10 @@ AdvogAPI/
 │   ├── services/
 │   │   ├── __init__.py
 │   │   ├── data_service.py
-│   │   ├── scraper.py
+│   │   ├── driver_setup.py
+│   │   ├── scraping_logic.py
+│   │   ├── tjrn_scraper.py
+│   │   ├── utils.py
 │   ├── utils/
 │   │   ├── __init__.py
 │   │   ├── logger.py
@@ -128,13 +161,15 @@ AdvogAPI/
 ├── data/
 │   ├── dados_tjrn.json
 ├── tests/
-│   ├── script_teste.py
+│   ├── __init__.py
+│   ├── [... Arquivos de teste ...]
 ├──  .gitignore
 ├──  docker-compose.yml
 ├──  Dockerfile
 ├──  README.md
 ├──  requirements.txt
-├──  setup.py
+├──  sonar-project.properties
+├──  wait-for-it.sh
 ```
 
 ### 3. Etapas de Entrega (Cronograma Detalhado)
